@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge Gym Tbilisi — Stronger starts here</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100..900&family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+<style>
+:root{--stage:#150B04;--wall:#311508;--wood:#774424;--copper:#C06B35;--apricot:#E8B48A;--text:#fff;
+ --u:min(calc(100vw / 1440),calc(100vh / 900));--s:max(calc(100vw / 1600),calc(100vh / 900));--ease:cubic-bezier(.22,1,.36,1)}
+@media (max-width:820px),(max-aspect-ratio:3/4){:root{--u:min(calc(100vw / 390),calc(100vh / 844))}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--stage);color:#fff}
+body{font-family:"Outfit",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.M{font-family:"Montserrat";text-transform:uppercase;letter-spacing:-.01em}
+.stage{position:fixed;inset:0;overflow:hidden;background:var(--stage)}
+#plate,#film{position:absolute;left:50%;top:50%;width:calc(1600*var(--s));height:calc(900*var(--s));transform:translate(-50%,-50%)}
+#plate{background-size:cover;background-position:center}
+#film{opacity:0;transition:opacity .4s}
+#film.on{opacity:1}
+.vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,5,2,.55) 0,transparent 16%),linear-gradient(0deg,rgba(10,5,2,.45) 0,transparent 30%)}
+.scene{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0}
+.scene>*{position:absolute;left:0;top:0;visibility:hidden;opacity:0}
+.sign{font-family:"Montserrat";font-weight:700;text-transform:uppercase;text-align:center;white-space:nowrap;line-height:1}
+.sign small{display:block;font-size:.34em;letter-spacing:.34em;font-weight:600;margin-top:.25em;opacity:.9}
+#wall{font-weight:800;font-size:78px;line-height:.9;color:rgba(255,255,255,.88)}
+.glass{background:linear-gradient(160deg,rgba(60,32,16,.55),rgba(22,11,5,.62));border:1px solid rgba(232,180,138,.28);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border-radius:16px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+#zone{width:330px;padding:26px 26px 24px;transform-origin:0 50%}
+#zone h3{font-weight:800;font-size:30px;line-height:1.02}
+#zone p{font-size:14px;line-height:1.45;color:rgba(255,255,255,.78);margin:12px 0 0}
+.more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+.more>div{overflow:hidden}
+.more span{display:block;padding-top:14px;font-size:12px;letter-spacing:.16em;color:var(--apricot);font-weight:600}
+#zone.open .more{grid-template-rows:1fr}
+.btns{display:flex;gap:10px;margin-top:18px}
+.pill{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-weight:600;white-space:nowrap}
+.pill.a{background:var(--apricot);color:#2a1406}
+.pill.o{border:1px solid rgba(255,255,255,.7)}
+#zone .pill{height:38px;padding:0 18px;font-size:14px}
+#zone .pill.o{display:none}
+#zone.open .pill.o{display:inline-flex}
+#plans{display:flex;align-items:flex-end;gap:0;perspective:1200px;transform-origin:0 100%;visibility:visible;opacity:1}
+.plan{width:240px;margin-right:-14px;padding:14px 14px 16px;transform-origin:50% 100%;transition:transform .5s var(--ease);visibility:hidden;opacity:0}
+.plan .ph{height:150px;border-radius:10px;background-size:200% 200%}
+.plan h4{font-family:Montserrat;font-weight:800;font-size:22px;text-transform:uppercase;margin-top:12px}
+.plan .sub{font-size:11px;letter-spacing:.14em;color:var(--apricot);font-weight:600;text-transform:uppercase}
+.plan .pr{font-size:13px;margin-top:6px;color:#fff}
+.plan .pr b{font-family:Montserrat;font-size:20px}
+.plan p{font-size:12.5px;line-height:1.45;color:rgba(255,255,255,.75);margin:6px 0 12px}
+.plan .pill{width:100%;height:36px;font-size:13px}
+.plan.elite{z-index:2}
+.plan.elite.lift{transform:perspective(1200px) rotateY(-6deg) translateY(-20px) scale(1.4)!important;transform-origin:30% 100%}
+.tight .plan{margin-right:-150px}.tight .plan.pro{z-index:1}
+.nav{position:fixed;left:0;right:0;top:0;z-index:20;height:calc(90*var(--u));padding:0 calc(26*var(--u)) 0 calc(46*var(--u));display:flex;align-items:center}
+.logo{font-family:Montserrat;font-weight:800;text-transform:uppercase;font-size:calc(29*var(--u));line-height:.88}
+.logo span{display:block;color:var(--apricot)}
+.links{display:flex;gap:calc(40*var(--u));margin-left:calc(60*var(--u));font-weight:500;font-size:calc(17*var(--u))}
+.links a{display:flex;align-items:center;gap:4px}
+.links svg{width:calc(11*var(--u));height:calc(11*var(--u))}
+.right{margin-left:auto;display:flex;align-items:center;gap:calc(40*var(--u));font-size:calc(17*var(--u))}
+.right svg{width:calc(26*var(--u));height:calc(26*var(--u))}
+.trial{height:calc(46*var(--u));padding:0 calc(26*var(--u));font-size:calc(18*var(--u))}
+.dot{position:fixed;right:calc(26*var(--u));bottom:calc(27*var(--u));width:calc(32*var(--u));height:calc(32*var(--u));border-radius:50%;background:var(--apricot);z-index:20}
+#hero{position:fixed;left:calc(40*var(--u));bottom:calc(40*var(--u));transform-origin:0 100%;z-index:5}
+#hero h1{font-weight:800;font-size:calc(84*var(--u));line-height:.92;transform:perspective(calc(1400*var(--u))) rotateY(16deg) rotateZ(-3deg);transform-origin:0 100%}
+#over{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%);width:calc(1000*var(--u));text-align:center;pointer-events:none;z-index:6;height:0}
+#over .sl{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);visibility:hidden;opacity:0}
+#s1 h2{font-weight:800;font-size:calc(92*var(--u));line-height:.94;text-shadow:0 4px 30px rgba(0,0,0,.45)}
+#over .pill{height:calc(48*var(--u));padding:0 calc(26*var(--u));font-size:calc(17*var(--u));margin-top:calc(30*var(--u));pointer-events:auto}
+#s1 .pill{background:rgba(20,10,4,.25);border:1px solid rgba(255,255,255,.8)}
+#s2 .lead{font-weight:500;font-size:calc(30*var(--u));line-height:1.25}
+#s2 h2{font-weight:800;font-size:calc(64*var(--u));margin-top:calc(18*var(--u))}
+#s2 small{display:block;margin-top:calc(26*var(--u));font-size:11px;letter-spacing:.2em;opacity:.6}
+.arrow{position:fixed;top:50%;transform:translateY(-50%);width:calc(44*var(--u));height:calc(44*var(--u));border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(20,10,4,.35);display:grid;place-items:center;z-index:7;opacity:0}
+.arrow svg{width:40%;height:40%}
+#prev{left:calc(30*var(--u))}#next{right:calc(30*var(--u))}
+#dots{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(34*var(--u));display:flex;gap:calc(8*var(--u));z-index:7;opacity:0}
+#dots i{width:calc(10*var(--u));height:calc(3*var(--u));background:rgba(255,255,255,.4);transition:all .4s}
+#dots i.on{width:calc(30*var(--u));background:#fff}
+#track{height:900vh}
+@media (max-width:820px),(max-aspect-ratio:3/4){
+ .nav{height:calc(70*var(--u))}.logo{font-size:calc(20*var(--u))}.links,.right .hide{display:none}
+ .trial{height:calc(38*var(--u));font-size:calc(14*var(--u))}
+ .dot{width:calc(26*var(--u));height:calc(26*var(--u));right:calc(16*var(--u));bottom:calc(18*var(--u))}
+ #hero{left:calc(18*var(--u));bottom:calc(70*var(--u))}#hero h1{font-size:calc(52*var(--u))}
+ #over{width:calc(360*var(--u))}#s1 h2{font-size:calc(50*var(--u))}#s2 .lead{font-size:calc(19*var(--u))}#s2 h2{font-size:calc(34*var(--u))}
+ .arrow{width:calc(36*var(--u));height:calc(36*var(--u))}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div id="plate"></div>
+  <canvas id="film" width="1280" height="720"></canvas>
+  <div class="vignette"></div>
+  <div class="scene" id="scene">
+    <div class="sign" id="signA">Forge<small>Performance</small></div>
+    <div class="sign" id="signB">Earn<br>every rep.</div>
+    <div class="M" id="wall">Every<br>rep.</div>
+    <div class="glass" id="zone">
+      <h3 class="M">Strength<br>zone</h3>
+      <p>Racks, platforms and certified coaches on the floor every hour.</p>
+      <div class="more"><div><span>START A PROGRAM</span></div></div>
+      <div class="btns"><a class="pill a" href="#">Explore</a><a class="pill o" href="#">Book a Coach</a></div>
+    </div>
+    <div id="plans">
+      <div class="plan glass core"><div class="ph" style="background-position:0 0"></div><h4>Core</h4><div class="sub">Gym floor access</div><div class="pr"><b>89 ₾</b> / month</div><p>Every zone, open early till late.</p><a class="pill a" href="#">Choose Core</a></div>
+      <div class="plan glass pro"><div class="ph" style="background-position:100% 0"></div><h4>Pro</h4><div class="sub">Classes and gym</div><div class="pr"><b>129 ₾</b> / month</div><p>All classes plus the full gym floor.</p><a class="pill o" href="#">Start Free Trial</a></div>
+      <div class="plan glass elite"><div class="ph" style="background-position:0 100%"></div><h4>Elite</h4><div class="sub">Unlimited access</div><div class="pr"><b>199 ₾</b> / month</div><p>Coaching, recovery and every class, any time you like.</p><a class="pill a" href="#">Start Free Trial</a></div>
+    </div>
+  </div>
+</div>
+<header class="nav">
+  <a class="logo" href="#">Forge<span>Gym</span></a>
+  <nav class="links">
+    <a href="#">Home</a>
+    <a href="#">Training <svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.8"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></a>
+    <a href="#">Zones <svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.8"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></a>
+    <a href="#">Coaches</a>
+    <a href="#">Membership <svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.8"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></a>
+    <a href="#">Visit <svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.8"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></a>
+  </nav>
+  <div class="right">
+    <a class="hide" href="#">Login</a>
+    <svg class="hide" viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m16 16 6 6"/></svg>
+    <a class="pill a trial" href="#">Start Free Trial</a>
+  </div>
+</header>
+<div id="hero"><h1 class="M">Stronger<br>starts<br>here.</h1></div>
+<div id="over">
+  <div class="sl" id="s1"><h2 class="M">Outwork<br>yesterday.</h2><a class="pill" href="#">Start your free trial</a></div>
+  <div class="sl" id="s2"><div class="lead">See every zone before<br>your very first visit.</div><h2 class="M">Book a free tour</h2><a class="pill a" href="#">Start Free Trial</a><small>CONCEPT WEBSITE · DESIGNED BY BRANTSY PRODUCTION</small></div>
+</div>
+<button class="arrow" id="prev" aria-label="Previous"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.6"><path d="M7.5 2.5 4 6l3.5 3.5"/></svg></button>
+<button class="arrow" id="next" aria-label="Next"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.6"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>
+<div id="dots"><i class="on"></i><i></i></div>
+<a class="dot" href="#" aria-label="Chat"></a>
+<div id="track"></div>
+<script src="film.js"></script>
+<script>
+(function(){
+const {clamp,lin,mix,eo,ei,eio,show,proxy,knots}=BX;
+const R='https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
+const PLATE=proxy(R+'hf_20261216_073007_fd088ed5-20f7-442a-bb2f-c7918a9896ce.png',1920);
+const ATH=proxy(R+'hf_20261216_073050_dd53c3b9-fb22-4501-baad-2df28fde9e1d.png',900);
+const FILM=R+'hf_20261216_075950_92b83b6a-b2f5-4cc9-8670-b633e9ff612d.mp4';
+const $=id=>document.getElementById(id);
+$('plate').style.backgroundImage='url("'+PLATE+'")';
+document.querySelectorAll('.plan .ph').forEach(p=>p.style.backgroundImage='url("'+ATH+'")');
+const cv=$('film'),ctx=cv.getContext('2d');
+const film=new BrantsyFilm(FILM,{w:1280,h:720});
+cv.addEventListener('transitionend',()=>{ $('plate').style.display='none'; });
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const scene=$('scene'),signA=$('signA'),signB=$('signB'),wall=$('wall'),zone=$('zone'),plans=$('plans'),cards=[...plans.children],s1=$('s1'),s2=$('s2');
+let S=1,VW=1600,VX0=0,narrow=false,tight=false;
+function resize(){S=Math.max(innerWidth/1600,innerHeight/900);scene.style.transform='translate('+(-800*S)+'px,'+(-450*S)+'px) scale('+S+')';
+ VW=innerWidth/S;VX0=800-VW/2;narrow=VW<760;tight=VW<560;plans.classList.toggle('tight',tight);}
+resize();addEventListener('resize',resize);
+const fx=(x,w,pad=24)=>Math.min(Math.max(x,VX0+pad),VX0+VW-w-pad);
+zone.addEventListener('mouseenter',()=>zone.classList.add('open'));zone.addEventListener('mouseleave',()=>zone.classList.remove('open'));
+const elite=cards[2];elite.addEventListener('mouseenter',()=>elite.classList.add('lift'));elite.addEventListener('mouseleave',()=>elite.classList.remove('lift'));
+let slideManual=null,slideMix=0;
+$('next').onclick=()=>slideManual=1;$('prev').onclick=()=>slideManual=0;
+let target=0,p=0,last=performance.now(),turn=0;
+const upd=()=>{target=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight);};
+addEventListener('scroll',upd,{passive:true});upd();
+const VP={x:800,y:455};
+function placeSign(el,q,off,base,fadeIn){const s=1/Math.max(.06,1-q);const x=VP.x+turn*900+off.x*s,y=VP.y+off.y*s;
+ const blur=Math.max(0,s-2.6)*1.6,op=clamp(fadeIn)*(1-lin(s,5.5,9));el.style.fontSize=base+'px';
+ show(el,op,'translate('+x+'px,'+y+'px) translate(-50%,-50%) scale('+s+')',blur/s);}
+const KEYS=[[0,0],[4.3,3.62],[6.0,3.95],[7.0,4.3],[7.6,4.45],[8.6,5.96],[9.8,6.12]];
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(RM.matches)p=target;else p+=(target-p)*(1-Math.exp(-dt*7));
+ const T=p*9.8;
+ if(film.draw(ctx,knots(KEYS,T))&&!cv.classList.contains('on'))cv.classList.add('on');
+ turn=eio(lin(T,2.8,4.3));
+ placeSign(signA,ei(lin(T,0,1.65))*.93,{x:0,y:-70},34,1);
+ placeSign(signB,mix(-1.4,.93,ei(lin(T,1.5,3.4))),{x:0,y:-60},30,lin(T,1.5,1.9));
+ const wIn=eo(lin(T,3.3,4.2)),wOut=ei(lin(T,6.0,6.6));
+ show(wall,wIn*(1-wOut)*.92,'translate('+(fx(1040,wall.offsetWidth)-wOut*420+(1-wIn)*260)+'px,175px) perspective(900px) rotateY(-10deg)',(1-wIn)*6+wOut*8);
+ const zIn=eo(lin(T,3.95,4.3)),zOut=lin(T,5.95,6.3),zo=zIn*(1-zOut);
+ show(zone,zo,'translate('+(fx(170,330)-zOut*160)+'px,'+(narrow?390:330)+'px) perspective(1000px) rotateY(16deg) scale('+(.94+.06*zIn)+')',(1-zIn)*10+zOut*12);
+ zone.style.pointerEvents=zo>.5?'auto':'none';
+ const pOut=ei(lin(T,7.35,7.95)),pw=tight?440:692,pfit=Math.min(1,(VW-100)/pw);
+ plans.style.transform='translate('+(fx(250,pw*pfit,20)-pOut*40)+'px,'+(250+pOut*60+(1-pfit)*120)+'px) scale('+(pfit*(1-pOut*.45))+')';
+ [6.15,6.35,6.75].forEach((t0,i)=>{const k=eo(lin(T,t0,t0+.3)),sc=[.78,.89,1][i];
+  show(cards[i],k*(1-lin(T,7.6,7.95)),'perspective(1200px) rotateY(-16deg) translateY('+((1-k)*30)+'px) scale('+sc+')',(1-k)*12);});
+ const pon=T>6.4&&T<7.4;plans.style.pointerEvents=pon?'auto':'none';if(!pon)elite.classList.remove('lift');
+ // hero headline fades as we fly in
+ const h=1-lin(T,1.2,2.2);show($('hero'),h,null,(1-h)*6);
+ const oIn=eo(lin(T,7.7,8.1)),auto=lin(T,8.85,9.3);
+ if(T<8.8)slideManual=null;
+ const goal=slideManual==null?auto:slideManual;slideMix+=(goal-slideMix)*(slideManual==null?1:.12);
+ const sm=slideMix;
+ show(s1,oIn*(1-sm),'translateY(-50%) scale('+(1.25-.25*oIn)+')',(1-oIn)*14+sm*10);
+ show(s2,oIn*sm,'translateY(-50%)',(1-sm)*10);
+ s1.style.pointerEvents=oIn*(1-sm)>.5?'auto':'none';s2.style.pointerEvents=oIn*sm>.5?'auto':'none';
+ const ao=lin(T,8.75,9.0);$('prev').style.opacity=ao;$('next').style.opacity=ao;$('prev').style.pointerEvents=$('next').style.pointerEvents=ao>.5?'auto':'none';
+ $('dots').style.opacity=oIn;const d=$('dots').children;d[0].classList.toggle('on',sm<.5);d[1].classList.toggle('on',sm>=.5);
+ requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
