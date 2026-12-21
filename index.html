@@ -144,7 +144,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <script>
 history.scrollRestoration='manual';scrollTo(0,0);
 (function(){
-const {clamp,lin,mix,eo,ei,eio,show,proxy,knots}=BX;
+const {clamp,lin,mix,eo,ei,eio,show,proxy,knots,put}=BX;
+const prev=document.getElementById('prev'),next=document.getElementById('next'),dots=document.getElementById('dots'),dotEls=[...dots.children],hero=document.getElementById('hero');let dotOn=true;
 const R='https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
 const PLATE=proxy(R+'hf_20261216_073007_fd088ed5-20f7-442a-bb2f-c7918a9896ce.png',1920);
 const ATH=proxy(R+'hf_20261216_073050_dd53c3b9-fb22-4501-baad-2df28fde9e1d.png',900);
@@ -153,14 +154,17 @@ const $=id=>document.getElementById(id);
 $('plate').style.backgroundImage='url("'+PLATE+'")';
 document.querySelectorAll('.plan .ph').forEach(p=>p.style.backgroundImage='url("'+ATH+'")');
 const cv=$('film'),ctx=cv.getContext('2d');
-const film=new BrantsyFilm(FILM,{w:1280,h:720});
+// on a computer the whole film is decoded into ready frames up front, so scrubbing never waits
+const film=new BrantsyFilm(FILM,{w:1280,h:720,lru:48,warm:40,maxPending:4});
 cv.addEventListener('transitionend',()=>{ $('plate').style.display='none'; });
+// text sizes are read once (and on resize), never inside the animation loop
+let wallW=0;const measure=()=>{wallW=wall.offsetWidth;};
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const scene=$('scene'),signA=$('signA'),signB=$('signB'),wall=$('wall'),zone=$('zone'),plans=$('plans'),cards=[...plans.children],s1=$('s1'),s2=$('s2');
 let S=1,VW=1600,VX0=0,narrow=false,tight=false;
 function resize(){S=Math.max(innerWidth/1600,innerHeight/900);scene.style.transform='translate('+(-800*S)+'px,'+(-450*S)+'px) scale('+S+')';
  VW=innerWidth/S;VX0=800-VW/2;narrow=VW<760;tight=VW<560;plans.classList.toggle('tight',tight);}
-resize();addEventListener('resize',resize);
+resize();measure();addEventListener('resize',()=>{resize();measure();});document.fonts&&document.fonts.ready.then(measure);
 const fx=(x,w,pad=24)=>Math.min(Math.max(x,VX0+pad),VX0+VW-w-pad);
 zone.addEventListener('mouseenter',()=>zone.classList.add('open'));zone.addEventListener('mouseleave',()=>zone.classList.remove('open'));
 const elite=cards[2];elite.addEventListener('mouseenter',()=>elite.classList.add('lift'));elite.addEventListener('mouseleave',()=>elite.classList.remove('lift'));
@@ -171,8 +175,8 @@ const upd=()=>{target=scrollY/Math.max(1,document.documentElement.scrollHeight-i
 addEventListener('scroll',upd,{passive:true});upd();
 const VP={x:800,y:455};
 function placeSign(el,q,off,base,fadeIn){const s=1/Math.max(.06,1-q);const x=VP.x+turn*900+off.x*s,y=VP.y+off.y*s;
- const blur=Math.max(0,s-2.6)*1.6,op=clamp(fadeIn)*(1-lin(s,5.5,9));el.style.fontSize=base+'px';
- show(el,op,'translate('+x+'px,'+y+'px) translate(-50%,-50%) scale('+s+')',blur/s);}
+ const blur=Math.max(0,s-2.6)*1.6,op=clamp(fadeIn)*(1-lin(s,5.5,9));put(el,'fontSize',base+'px');
+ show(el,op,'translate('+x.toFixed(2)+'px,'+y.toFixed(2)+'px) translate(-50%,-50%) scale('+s.toFixed(4)+')',blur/s);}
 const KEYS=[[0,0],[4.3,3.62],[6.0,3.95],[7.0,4.3],[7.6,4.45],[8.6,5.96],[9.8,6.12]];
 function frame(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
@@ -183,26 +187,26 @@ function frame(now){
  placeSign(signA,ei(lin(T,0,1.65))*.93,{x:0,y:-70},34,1);
  placeSign(signB,mix(-1.4,.93,ei(lin(T,1.5,3.4))),{x:0,y:-60},30,lin(T,1.5,1.9));
  const wIn=eo(lin(T,3.3,4.2)),wOut=ei(lin(T,6.0,6.6));
- show(wall,wIn*(1-wOut)*.92,'translate('+(fx(1040,wall.offsetWidth)-wOut*420+(1-wIn)*260)+'px,175px) perspective(900px) rotateY(-10deg)',(1-wIn)*6+wOut*8);
+ show(wall,wIn*(1-wOut)*.92,'translate('+(fx(1040,wallW)-wOut*420+(1-wIn)*260)+'px,175px) perspective(900px) rotateY(-10deg)',(1-wIn)*6+wOut*8);
  const zIn=eo(lin(T,3.95,4.3)),zOut=lin(T,5.95,6.3),zo=zIn*(1-zOut);
  show(zone,zo,'translate('+(fx(170,330)-zOut*160)+'px,'+(narrow?390:330)+'px) perspective(1000px) rotateY(16deg) scale('+(.94+.06*zIn)+')',(1-zIn)*10+zOut*12);
- zone.style.pointerEvents=zo>.5?'auto':'none';
+ put(zone,'pointerEvents',zo>.5?'auto':'none');
  const pOut=ei(lin(T,7.35,7.95)),pw=tight?440:692,pfit=Math.min(1,(VW-100)/pw);
- plans.style.transform='translate('+(fx(250,pw*pfit,20)-pOut*40)+'px,'+(250+pOut*60+(1-pfit)*120)+'px) scale('+(pfit*(1-pOut*.45))+')';
+ put(plans,'transform','translate('+(fx(250,pw*pfit,20)-pOut*40)+'px,'+(250+pOut*60+(1-pfit)*120)+'px) scale('+(pfit*(1-pOut*.45))+')');
  [6.15,6.35,6.75].forEach((t0,i)=>{const k=eo(lin(T,t0,t0+.3)),sc=[.78,.89,1][i];
   show(cards[i],k*(1-lin(T,7.6,7.95)),'perspective(1200px) rotateY(-16deg) translateY('+((1-k)*30)+'px) scale('+sc+')',(1-k)*12);});
- const pon=T>6.4&&T<7.4;plans.style.pointerEvents=pon?'auto':'none';if(!pon)elite.classList.remove('lift');
+ const pon=T>6.4&&T<7.4;put(plans,'pointerEvents',pon?'auto':'none');if(!pon)elite.classList.remove('lift');
  // hero headline fades as we fly in
- const h=1-lin(T,1.2,2.2);show($('hero'),h,null,(1-h)*6);
+ const h=1-lin(T,1.2,2.2);show(hero,h,null,(1-h)*6);
  const oIn=eo(lin(T,7.7,8.1)),auto=lin(T,8.85,9.3);
  if(T<8.8)slideManual=null;
  const goal=slideManual==null?auto:slideManual;slideMix+=(goal-slideMix)*(slideManual==null?1:.12);
  const sm=slideMix;
  show(s1,oIn*(1-sm),'translateY(-50%) scale('+(1.25-.25*oIn)+')',(1-oIn)*14+sm*10);
  show(s2,oIn*sm,'translateY(-50%)',(1-sm)*10);
- s1.style.pointerEvents=oIn*(1-sm)>.5?'auto':'none';s2.style.pointerEvents=oIn*sm>.5?'auto':'none';
- const ao=lin(T,8.75,9.0);$('prev').style.opacity=ao;$('next').style.opacity=ao;$('prev').style.pointerEvents=$('next').style.pointerEvents=ao>.5?'auto':'none';
- $('dots').style.opacity=oIn;const d=$('dots').children;d[0].classList.toggle('on',sm<.5);d[1].classList.toggle('on',sm>=.5);
+ put(s1,'pointerEvents',oIn*(1-sm)>.5?'auto':'none');put(s2,'pointerEvents',oIn*sm>.5?'auto':'none');
+ const ao=String(lin(T,8.75,9.0)),ap=+ao>.5?'auto':'none';put(prev,'opacity',ao);put(next,'opacity',ao);put(prev,'pointerEvents',ap);put(next,'pointerEvents',ap);
+ put(dots,'opacity',oIn.toFixed(3));const on0=sm<.5;if(on0!==dotOn){dotOn=on0;dotEls[0].classList.toggle('on',on0);dotEls[1].classList.toggle('on',!on0);}
  requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 })();
